@@ -69,6 +69,8 @@ def grade(data):
         elif answers:
             Missed.objects.get_or_create(prompt=prompt)
     if exam:
+        if "Maestro vs ElasticXL" in counts:
+            require(len(counts) == 1 and len(items) == 50)
         Attempt.objects.create(
             end=data["end"], finished=timestamp(data["finished"]), expired=bool(data.get("expired")),
             right=sum(g["right"] for g in counts.values()), total=len(items), counts=counts,

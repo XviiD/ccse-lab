@@ -1,5 +1,6 @@
 // Store counts at submission so future edits to the question bank cannot rescore history.
 const historyKey = "ccse-r82-history-v1";
+const comparison = "Maestro vs ElasticXL";
 const topics = [...new Set(bank.map(row => row[0]))];
 
 let progressData;
@@ -56,7 +57,8 @@ function aggregate(records) {
 }
 
 function breakdown(records) {
-  const rows=aggregate(records);
+  const rows=aggregate(records).filter(row=>row.total || (row.topic!==comparison &&
+    !records.every(r=>r.counts[comparison])));
   const focus=rows.find(row=>row.total>=5 && row.rate<0.7);
   const advice=focus ? `Practice next: <b>${focus.topic}</b> · ${focus.total-focus.right} of ${focus.total} missed.`
     : rows.some(row=>row.total<5) ? "Try more questions in topics with fewer than five results."
@@ -86,13 +88,13 @@ function showHistory(index=-1) {
     <label class="scope">Show
     <select onchange="showHistory(Number(this.value))">
       <option value="-1">All attempts (${saved.length})</option>
-      ${saved.map((row,i)=>`<option value="${i}" ${index===i?"selected":""}>Attempt ${saved.length-i} · ${mode(row.total)}</option>`).join("")}
+      ${saved.map((row,i)=>`<option value="${i}" ${index===i?"selected":""}>Attempt ${saved.length-i} · ${mode(row)}</option>`).join("")}
     </select></label>
     <p><strong>${(right*100/total).toFixed(1)}%</strong> · ${right} of ${total} correct</p>
     ${breakdown(subset)}
     <h2 class="end">Completed Exams</h2>
     ${saved.map((row,i)=>`<button class="attempt" onclick="showHistory(${i})">
-      <span>#${saved.length-i} · ${mode(row.total)}<br><span class="muted">${row.finished ? new Date(row.finished).toLocaleString("en-GB"):"Previous result"}${row.expired?" · Time expired":""}</span></span>
+      <span>#${saved.length-i} · ${mode(row)}<br><span class="muted">${row.finished ? new Date(row.finished).toLocaleString("en-GB"):"Previous result"}${row.expired?" · Time expired":""}</span></span>
       <span>${row.right}/${row.total} · ${row.right*100/row.total}% <b class="${row.right>=row.total*.7?"good":"bad"}">${row.right>=row.total*.7?"Pass":"Fail"}</b> ›</span>
     </button>`).join("")}`}
     <p class="muted">History is shared by browsers using this local Django database.</p>
@@ -100,6 +102,7 @@ function showHistory(index=-1) {
   window.scrollTo(0,0);
 }
 
-function mode(total) {
+function mode({total,counts}) {
+  if(counts[comparison]) return comparison;
   return ({100:"Full Exam",50:"Hard Mode",20:"Practice Test",5:"Quick Test"})[total];
 }

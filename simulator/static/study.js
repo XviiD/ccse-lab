@@ -8,7 +8,9 @@ const guides = {
 };
 
 function reference(id) {
-  const {guide,section,level}=bank[id][5];
+  const {guide,section,level,links}=bank[id][5];
+  if(links) return `<p class="source"><b>${level} · R82 Scalable Platforms</b><br>
+    ${links.map(link=>`<a href="${link}" target="_blank" rel="noopener noreferrer">${link.split("/").pop().replace(".htm","").replaceAll("-"," ")} ↗</a>`).join("<br>")}</p>`;
   const [path,title]=guides[guide];
   const url="https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_"+path+"/Default.htm";
   return `<p class="source"><b>${level}</b> · <a href="${url}" target="_blank" rel="noopener noreferrer">R82 ${title} Guide ↗</a><br>Look up “${section}”</p>`;
@@ -36,7 +38,8 @@ function exhibit(id) {
 // Each group shares one exhibit. A timed exam draws at most one task per exhibit.
 function selectQuestions(n) {
   const groups=new Set(), ids=[];
-  const pool=shuffle(bank.keys());
+  const pool=shuffle(bank.keys()).filter(id=>(bank[id][0]===comparison)===(n==="comparison"));
+  if(n==="comparison") return pool;
   function draw(levels,count) {
     for(const id of pool) {
       if(!count) break;
@@ -71,7 +74,7 @@ function readiness(records) {
   const weakest=rows[0];
   const value=Math.round(0.7*average+30*weakest.rate);
   const meets=recent.length===5 && recent.every(r=>r.right>=85) &&
-    rows.length===topics.length && weakest.rate>=0.8;
+    rows.length===topics.filter(topic=>topic!==comparison).length && weakest.rate>=0.8;
   return `<div class="readiness">${title}
     <strong>${value}/100 · ${meets?"Study target met":recent.length<5?"Provisional":"Keep practicing"}</strong>
     <p>Full exams: ${recent.length}/5 · Average: ${average.toFixed(1)}%<br>

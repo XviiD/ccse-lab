@@ -32,7 +32,7 @@ Django rättar inlämnade svar och sparar provhistorik, ämnespoäng och fellist
 
 Redigera static/questions.js mellan prov. Byt lagringsnyckeln i static/app.js när du ändrar frågornas ordning eller facit. Lägg korrekta alternativ först och ange hur många de är. Gränssnittet förutsätter fyra alternativ och ett eller två rätta svar. Vid ändring av antalet frågor behöver du även uppdatera provstorlekarna i static/app.js.
 
-De 600 engelska frågorna är egna övningar inom de sju områdena i [Check Points CCSE Exam Prep Guide för 156-315.82](https://www.checkpoint.com/downloads/training/CCSE-Exam-Prep-Guide.pdf). Guiden anger 100 frågor, 90 minuters ordinarie provtid och 70 procent för godkänt. Ämnesfördelning, svårighetsgrad och rättning är våra egna. Inga officiella provfrågor ingår. Se även [R82 Scalable Platforms Administration Guide](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Default.htm) för ElasticXL.
+De 600 ordinarie engelska frågorna är egna övningar inom de sju områdena i [Check Points CCSE Exam Prep Guide för 156-315.82](https://www.checkpoint.com/downloads/training/CCSE-Exam-Prep-Guide.pdf). Guiden anger 100 frågor, 90 minuters ordinarie provtid och 70 procent för godkänt. Ämnesfördelning, svårighetsgrad och rättning är våra egna. Inga officiella provfrågor ingår. Se även [R82 Scalable Platforms Administration Guide](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Default.htm) för ElasticXL.
 
 Gränssnittet är på engelska. Under provet visar Help kortkommandon och instruktioner för granskning. Den nya engelska banken använder en ny lagringsnyckel, så tidigare svenska prov återupptas inte. Facit finns i klientkoden. Appen är avsedd för självstudier.
 
@@ -53,10 +53,16 @@ Alla som använder samma lokala server delar data utan inloggning. Kör bara på
 
 ## Svårighetsgrad och källor
 
-Frågorna är indelade i Easy (100), Medium (250), Hard (200) och Expert (50). Nivåerna är uppskattningar. Full Exam drar 10 Easy, 40 Medium, 35 Hard och 15 Expert. De 300 scenariouppgifterna bygger på 75 simulerade underlag med flera varianter av samma typ av problem. Varje tidsbegränsat prov använder högst en fråga per underlag. CLI-utdrag är förenklade. Kapacitetsvärden och tidsfönster i exemplen är övningsdata. Facit visar en länk till en R82-guide och ett sökord eller avsnitt. Referenserna är läshänvisningar. Alla frågor har inte verifierats individuellt mot dokumentationen.
+De ordinarie frågorna är indelade i Easy (100), Medium (250), Hard (200) och Expert (50). Nivåerna är uppskattningar. Full Exam drar 10 Easy, 40 Medium, 35 Hard och 15 Expert. De 300 scenariouppgifterna bygger på 75 simulerade underlag med flera varianter av samma typ av problem. Varje tidsbegränsat prov använder högst en fråga per underlag. CLI-utdrag är förenklade. Kapacitetsvärden och tidsfönster i exemplen är övningsdata. Facit visar en länk till en R82-guide och ett sökord eller avsnitt. Referenserna är läshänvisningar. Alla frågor har inte verifierats individuellt mot dokumentationen.
 
 ## Exam Readiness Score
 
 Exam History visar ett övningsmått från 0 till 100. Det består av 70 procent medelresultat och 30 procent resultat i det svagaste testade ämnet på de senaste fem fullproven. För Study target met krävs fem fullprov i rad med minst 85 procent på varje samt minst 80 procent sammanlagt i vart och ett av de sju ämnena. Övriga lägen påverkar inte måttet. Poängen är ingen prognos för certifieringsprovet.
 
 Kör `python check_bank.py`, `python manage.py test progress` och, om Node finns, `node study.test.js` från simulator-mappen.
+
+## Maestro vs ElasticXL
+
+Välj **Maestro vs ElasticXL** på startsidan för ett separat prov med 50 engelska frågor (30 Hard och 20 Expert) på 45 minuter. Frågorna blandas vid varje start och 35 rätt ger godkänt. Facit länkar till två relevanta avsnitt i Check Points R82 Scalable Platforms Administration Guide per fråga.
+
+Du kan även välja ämnet i **Targeted Practice** och kombinera med **Previously incorrect only** för repetition utan tidtagning. De 50 frågorna ingår i den totala banken på 650 men hålls utanför de ordinarie provlägena. Resultaten visas separat i Exam History och påverkar inte Exam Readiness Score.

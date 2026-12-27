@@ -23,10 +23,11 @@ function shuffle(items) {
 }
 
 function start() {
-  const n = Number(document.querySelector("input:checked").value);
+  const mode=document.querySelector("input:checked").value;
+  const n=mode==="comparison" ? 50 : Number(mode);
   exam = {
     end: Date.now()+(n===100 || n===50 ? n*54000 : n*90000), index:0, page:"question",
-    items: selectQuestions(n).map(id=>({
+    items: selectQuestions(mode==="comparison" ? mode : n).map(id=>({
       id, order:shuffle(bank[id][2].keys()), answers:[], flag:false
     }))
   };
@@ -41,6 +42,8 @@ function home() {
     <section><div class="row"><h2>Select an exam</h2><button onclick="practiceSetup()">Targeted Practice</button> <button onclick="showHistory()">Exam History</button></div>
     <div class="row modes">${[100,50,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
     <span><b>${["Full Exam","Hard Mode","Practice Test","Quick Test"][i]}</b><span class="muted">${n} questions &nbsp;·&nbsp; ${["90 min","45 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
+    <label class="specialist"><input type="radio" name="mode" value="comparison">
+      <span><b>Maestro vs ElasticXL</b><br><span class="muted">50 questions · 45 min · Hard and Expert · Separate from Full Exam</span></span></label>
     <p>${bank.length} questions · Hard Mode uses only Hard and Expert cases. You can flag questions and change answers before submitting. When time runs out, your answers are submitted automatically.</p>
     <div class="row end"><span class="muted">Passing score <b>70%</b> &nbsp;·&nbsp; Progress saved in SQLite</span>
     <button class="primary" onclick="start()">Begin Exam &nbsp; →</button></div></section></article>
@@ -87,6 +90,7 @@ function question() {
     <button onclick="notes.showModal()">✎ Notepad</button>
     <button id="flag" aria-pressed="${item.flag}" onclick="toggleFlag()">⚑ <u>F</u>lag for Review</button></nav>
     <section class="paper">
+    ${bank[item.id][0]===comparison?"<small>Maestro vs ElasticXL</small>":""}
     ${exhibit(item.id)}<h2 tabindex="-1">${prompt}</h2><p>Select ${n===1?"one answer":"two answers"}.</p>
     ${item.order.map((a,j)=>`<label><input id="a${a}" name="answer" type="${n===1?"radio":"checkbox"}"
     ${item.answers.includes(a)?"checked":n>1&&complete(item)?"disabled":""} onchange="choose(${a})">

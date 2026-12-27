@@ -55,3 +55,18 @@ class ProgressTests(TestCase):
         response = self.send(action="exam", items=items, end=51, finished=41)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Attempt.objects.count(), 1)
+
+    def test_comparison_is_separate_and_atomic(self):
+        topic = "Maestro vs ElasticXL"
+        items = [{"id": i, "answers": list(range(row[3]))}
+                 for i, row in enumerate(BANK) if row[0] == topic]
+        self.assertEqual(len(items), 50)
+        response = self.send(action="exam", items=items, end=120, finished=110)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Attempt.objects.get().counts[topic]["right"], 50)
+        other = next(i for i, row in enumerate(BANK)
+                     if row[0] != topic and row[5]["level"] == "Hard")
+        items[-1] = {"id": other, "answers": [3]}
+        response = self.send(action="exam", items=items, end=130, finished=125)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Missed.objects.exists())
