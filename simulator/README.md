@@ -35,3 +35,9 @@ De 200 engelska frågorna är egna övningar inom de sju områdena i [Check Poin
 Gränssnittet är på engelska. Under provet visar Help kortkommandon och instruktioner för granskning. Den nya engelska banken använder en ny lagringsnyckel, så tidigare svenska prov återupptas inte. Facit finns i klientkoden. Appen är avsedd för självstudier.
 
 Kör `python check_bank.py` för att kontrollera frågebankens struktur och upptäcka dubbletter.
+
+## Targeted Practice
+
+Välj ett eller flera ämnen, eller lämna alla omarkerade för hela banken. Kombinera med **Previously incorrect only** för att repetera fel. Välj upp till 5, 10 eller 20 frågor eller alla matchande. Övningen är utan tidtagning. Check Answer visar facit och förklaring. Omladdning återupptar övningen.
+
+Felaktiga svar från inlämnade prov och rättade övningsfrågor sparas i samma webbläsare. Ett senare korrekt svar tar bort frågan. Helt obesvarade frågor påverkar inte listan. Äldre summeringar saknar frågedetaljer, men ett kvarvarande detaljresultat läses in vid uppdateringen. Övningar påverkar inte provhistoriken. Listan identifierar frågorna via frågetexten. Avsluta pågående övning innan frågebanken ändras.

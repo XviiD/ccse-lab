@@ -120,3 +120,6 @@ textarea{width:100%;font:16px monospace}
 .track{grid-column:1/-1}
 .scope{flex-wrap:wrap}
 }
+.topicChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}
+.topicChoices label{margin:0;padding:14px}
+.advice{margin:18px 0}
