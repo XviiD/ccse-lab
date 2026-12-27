@@ -42,7 +42,7 @@ function home() {
     <div class="row modes">${[100,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
     <span><b>${["Full Exam","Practice Test","Quick Test"][i]}</b><span class="muted">${n} questions &nbsp;·&nbsp; ${["90 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
     <p>Questions are drawn from a bank of ${bank.length}. You can flag questions and change answers before submitting. When time runs out, your answers are submitted automatically.</p>
-    <div class="row end"><span class="muted">Passing score <b>70%</b> &nbsp;·&nbsp; Answers saved in this browser</span>
+    <div class="row end"><span class="muted">Passing score <b>70%</b> &nbsp;·&nbsp; Progress saved in SQLite</span>
     <button class="primary" onclick="start()">Begin Exam &nbsp; →</button></div></section></article>
     <aside>Independent practice exam. Not affiliated with Check Point or Pearson VUE.</aside>`;
 }
@@ -169,17 +169,28 @@ function tick() {
   const time=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,"0")).join(":");
   clock.textContent=hiddenTime?"Show Time":"◷ Time Remaining "+time;
 }
-function render(scroll=true) {
+async function render(scroll=true) {
   const active=exam && exam.page!=="result";
   document.body.classList.toggle("testing",Boolean(active));
   if(exam?.page==="result") {
     delete exam.notes;
-    recordAttempt(exam);
-    trackAnswers(exam.items,exam.end);
+    if (!attempts().some(row=>row.end===exam.end)) {
+      // Keep a recoverable draft until the transaction has committed.
+      localStorage.setItem(key,JSON.stringify(exam));
+      app.innerHTML="<section>Saving results…</section>";
+      try {
+        await syncProgress({action:"exam",end:exam.end,finished:exam.finished||exam.end,
+          expired:exam.expired,items:exam.items.map(({id,answers})=>({id,answers}))});
+      } catch (error) {
+        showSyncError(error);
+        return;
+      }
+    }
+    localStorage.removeItem(key);
   }
   pad.value=exam?.notes || "";
   document.querySelector("#counter").textContent=!active?"":exam.page==="review"?"Review Screen":`Question ${exam.index+1} of ${exam.items.length}`;
-  localStorage.setItem(key,JSON.stringify(exam));
+  if (active) localStorage.setItem(key,JSON.stringify(exam));
   app.innerHTML=exam?({question,review,result})[exam.page]():home();
   if(scroll) window.scrollTo(0,0);
   tick();
@@ -205,6 +216,9 @@ document.addEventListener("keydown",event=>{
     document.querySelectorAll(".paper input")[k.charCodeAt(0)-97].click();
   }
 });
-setInterval(tick,250);
-if (drill && (!exam || exam.page==="result")) practiceView();
-else render();
+loadProgress().then(async ()=>{
+  if (exam?.page==="result") await render();
+  if (drill && (!exam || exam.page==="result")) practiceView();
+  else if (exam?.page!=="result") await render();
+  setInterval(tick,250);
+}).catch(showSyncError);

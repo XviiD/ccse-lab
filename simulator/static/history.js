@@ -2,27 +2,43 @@
 const historyKey = "ccse-r82-history-v1";
 const topics = [...new Set(bank.map(row => row[0]))];
 
+let progressData;
 function attempts() {
-  return JSON.parse(localStorage.getItem(historyKey) || "[]");
+  return progressData.history;
 }
 
-function recordAttempt(attempt) {
-  const saved = attempts();
-  // The deadline is set once at start and survives reloads, including older attempts.
-  if (saved.some(row => row.end === attempt.end)) return;
-  const counts = {};
-  for (const item of attempt.items) {
-    const topic = bank[item.id][0];
-    const row = counts[topic] ??= {right:0, total:0, incomplete:0};
-    row.total++;
-    if (correct(item)) row.right++;
-    if (!complete(item)) row.incomplete++;
+async function syncProgress(payload) {
+  const options=payload ? {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "X-CSRFToken":document.querySelector("[name=csrfmiddlewaretoken]").value
+    },
+    body:JSON.stringify(payload)
+  } : {};
+  const response=await fetch("/api/progress/",options);
+  if (!response.ok) throw new Error("Progress request failed: "+response.status);
+  progressData=await response.json();
+}
+
+async function loadProgress() {
+  const history=localStorage.getItem(historyKey);
+  const missed=localStorage.getItem(missedKey);
+  if (history || missed) {
+    await syncProgress({action:"import",history:JSON.parse(history||"[]"),missed:JSON.parse(missed||"[]")});
+    localStorage.removeItem(historyKey);
+    localStorage.removeItem(missedKey);
+    localStorage.removeItem(missedKey+"-last-exam");
+  } else {
+    await syncProgress();
   }
-  saved.unshift({
-    end:attempt.end, finished:attempt.finished || null, expired:!!attempt.expired,
-    right:attempt.items.filter(correct).length, total:attempt.items.length, counts
-  });
-  localStorage.setItem(historyKey, JSON.stringify(saved));
+}
+
+function showSyncError(error) {
+  console.error(error);
+  app.innerHTML=`<article><section><h2>Could not sync progress</h2>
+    <p>Check that Django is running and that you have run python manage.py migrate. Your local draft has been kept.</p>
+    <button onclick="location.reload()">Retry</button></section></article>`;
 }
 
 function aggregate(records) {
@@ -78,7 +94,7 @@ function showHistory(index=-1) {
       <span>#${saved.length-i} · ${mode(row.total)}<br><span class="muted">${row.finished ? new Date(row.finished).toLocaleString("en-GB"):"Previous result"}${row.expired?" · Time expired":""}</span></span>
       <span>${row.right}/${row.total} · ${row.right*100/row.total}% <b class="${row.right>=row.total*.7?"good":"bad"}">${row.right>=row.total*.7?"Pass":"Fail"}</b> ›</span>
     </button>`).join("")}`}
-    <p class="muted">History is stored in this browser only. Clearing site data removes it.</p>
+    <p class="muted">History is shared by browsers using this local Django database.</p>
   </section></article>`;
   window.scrollTo(0,0);
 }

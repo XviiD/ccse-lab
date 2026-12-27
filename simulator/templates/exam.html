@@ -5,6 +5,7 @@
 <title>CCSE Lab · R82</title>
 <link rel="stylesheet" href="/static/style.css">
 <header><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#48dcfb" d="M1 10L17 1l16 9-16 9z"/><path fill="none" stroke="white" stroke-width="4" d="M2 17l15 8 15-8M2 24l15 8 15-8"/></svg><strong>CCSE Lab</strong><span class="divider">Check Point R82 Practice Exam</span><div id="status"><button id="clock" title="Show or hide time remaining"></button><div id="counter"></div></div><button id="full" aria-label="Toggle full screen" title="Full screen">⛶</button></header>
+<div hidden>{% csrf_token %}</div>
 <main id="app"></main>
 <dialog><h2>End Exam?</h2><p id="warning"></p><form method="dialog"><button>No, Go Back</button> <button class="primary" value="finish">Yes, End Exam</button></form></dialog>
 <dialog id="help"><h2>Exam Help</h2>

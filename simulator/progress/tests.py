@@ -1,0 +1,37 @@
+from django.test import TestCase
+from .models import Attempt, Missed
+from .views import BANK
+
+
+class ProgressTests(TestCase):
+    def send(self, **payload):
+        return self.client.post("/api/progress/", payload, content_type="application/json")
+
+    def test_retry_and_duplicate_submission(self):
+        items = [{"id": i, "answers": []} for i in range(5)]
+        items[0]["answers"] = [3]
+        items[1]["answers"] = [0]
+        exam = dict(action="exam", items=items, end=50, finished=40)
+        self.assertEqual(self.send(**exam).status_code, 200)
+        self.assertEqual(Attempt.objects.get().counts[BANK[0][0]],
+                         dict(right=1, total=5, incomplete=3))
+        self.assertEqual(Missed.objects.get().prompt, BANK[0][1])
+        self.send(action="practice", items=[{"id": 0, "answers": [0]}])
+        self.send(**exam)
+        self.assertEqual(Attempt.objects.count(), 1)
+        self.assertFalse(Missed.objects.exists())
+
+    def test_atomic_validation(self):
+        items = [{"id": i, "answers": [3]} for i in range(5)]
+        items[-1]["answers"] = [8]
+        response = self.send(action="exam", items=items, end=2, finished=1)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Missed.objects.exists())
+        self.assertFalse(Attempt.objects.exists())
+
+    def test_import(self):
+        row = dict(end=10, finished=None, counts={"VPN": dict(total=5, right=2, incomplete=1)})
+        for _ in range(2):
+            self.send(action="import", history=[row], missed=["Test question"])
+        self.assertEqual(Attempt.objects.get().right, 2)
+        self.assertEqual(Missed.objects.count(), 1)

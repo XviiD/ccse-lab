@@ -4,21 +4,7 @@ const practiceKey = "ccse-r82-practice-v1";
 let drill = JSON.parse(localStorage.getItem(practiceKey));
 
 function missedQuestions() {
-  return new Set(JSON.parse(localStorage.getItem(missedKey) || "[]"));
-}
-
-function trackAnswers(items, end) {
-  const marker = missedKey + "-last-exam";
-  if (end !== undefined && localStorage.getItem(marker) === String(end)) return;
-  const missed = missedQuestions();
-  for (const item of items) {
-    if (!item.answers.length) continue;
-    const prompt = bank[item.id][1];
-    if (correct(item)) missed.delete(prompt);
-    else missed.add(prompt);
-  }
-  localStorage.setItem(missedKey, JSON.stringify([...missed]));
-  if (end !== undefined) localStorage.setItem(marker, String(end));
+  return new Set(progressData.missed);
 }
 
 function practiceSetup() {
@@ -102,10 +88,18 @@ function practiceView() {
     }
     inputs.forEach(input=>input.onchange=update);
     update();
-    check.onclick=()=>{
+    check.onclick=async ()=>{
+      app.inert=true;
+      try {
+        await syncProgress({action:"practice",items:[item]});
+      } catch (error) {
+        showSyncError(error);
+        return;
+      } finally {
+        app.inert=false;
+      }
       drill.checked=true;
       if (correct(item)) drill.right++;
-      trackAnswers([item]);
       practiceView();
       app.querySelector(".advice").scrollIntoView({block:"nearest"});
     };
