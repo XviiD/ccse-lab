@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300">
+<defs>
+<linearGradient id="face" x2=".8" y2="1"><stop stop-color="#35beff"/><stop offset=".5" stop-color="#1166df"/><stop offset="1" stop-color="#102c83"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#073eaa"/><stop offset=".6" stop-color="#43dafa"/><stop offset="1" stop-color="#0872e3"/></linearGradient>
+<path id="s" d="M217 25Q250 53 302 59V122Q302 196 217 238Q132 196 132 122V59Q184 53 217 25Z"/>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1" fill="#bdd5fa"/></pattern>
+<g id="c" stroke="#81b5f6" stroke-width="1.6" fill="white"><path fill="none" d="M180 110H98L64 76H34M150 140H17M167 167H98L49 216M160 194H131L83 242"/><circle cx="34" cy="76" r="5"/><circle cx="17" cy="140" r="5"/><circle cx="49" cy="216" r="5"/><circle cx="83" cy="242" r="4"/><circle cx="97" cy="140" r="5" fill="#2088f6"/></g>
+</defs>
+<rect width="440" height="300" fill="url(#grid)"/>
+<circle cx="220" cy="139" r="128" fill="#e2efff" opacity=".8"/>
+<use href="#c"/><use href="#c" transform="translate(440 0) scale(-1 1)"/>
+<ellipse cx="221" cy="256" rx="90" ry="10" fill="#c6defc"/>
+<use href="#s" fill="#103f9e" transform="translate(7 6)"/>
+<use href="#s" fill="url(#face)" stroke="url(#edge)" stroke-width="7"/>
+<use href="#s" fill="none" stroke="#93eaff" stroke-width="2" transform="translate(26 16) scale(.88)"/>
+<path d="M217 43V220Q143 182 144 121V70Q183 65 217 43" fill="white" opacity=".12"/>
+<path d="M177 126l27 27 54-59" fill="none" stroke="white" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
