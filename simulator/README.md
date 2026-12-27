@@ -28,6 +28,10 @@ Django levererar sidan. JavaScript sköter rättning och sparar senaste försök
 
 ## Frågebank
 
-Redigera static/questions.js mellan prov. Lägg korrekta alternativ först och ange hur många de är. Gränssnittet förutsätter fyra alternativ och ett eller två rätta svar. Vid ändring av antalet frågor behöver du även uppdatera provstorlekarna i static/app.js.
+Redigera static/questions.js mellan prov. Byt lagringsnyckeln i static/app.js när du ändrar frågornas ordning eller facit. Lägg korrekta alternativ först och ange hur många de är. Gränssnittet förutsätter fyra alternativ och ett eller två rätta svar. Vid ändring av antalet frågor behöver du även uppdatera provstorlekarna i static/app.js.
 
-Egna övningsfrågor. Innehåll, täckning, tider och poänggräns är inte officiella eller validerade mot provplanen. Kontrollera versionsspecifika detaljer i [Check Points dokumentation](https://sc1.checkpoint.com/documents/R82/). Facit finns i klientkoden och appen är avsedd för självstudier.
+De 200 engelska frågorna är egna övningar inom de sju områdena i [Check Points CCSE Exam Prep Guide för 156-315.82](https://www.checkpoint.com/downloads/training/CCSE-Exam-Prep-Guide.pdf). Guiden anger 100 frågor, 90 minuters ordinarie provtid och 70 procent för godkänt. Ämnesfördelning, svårighetsgrad och rättning är våra egna. Inga officiella provfrågor ingår. Se även [R82 Scalable Platforms Administration Guide](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Default.htm) för ElasticXL.
+
+Gränssnittet är på svenska. Den nya engelska banken använder en ny lagringsnyckel, så tidigare svenska prov återupptas inte. Facit finns i klientkoden. Appen är avsedd för självstudier.
+
+Kör `python check_bank.py` för att kontrollera frågebankens struktur och upptäcka dubbletter.

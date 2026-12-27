@@ -55,3 +55,4 @@ h2{font-size:19px}
 .row{flex-wrap:wrap}
 label{padding:14px}
 }
+@media(min-width:681px) and (max-width:950px){.modes{display:block}}

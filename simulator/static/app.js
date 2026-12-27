@@ -1,4 +1,4 @@
-const key = "ccse-r82-v1";
+const key = "ccse-r82-en-v2";
 const app = document.querySelector("main");
 const clock = document.querySelector("#clock");
 const dialog = document.querySelector("dialog");
@@ -17,7 +17,7 @@ function shuffle(items) {
 function start() {
   const n = Number(document.querySelector("input:checked").value);
   exam = {
-    end: Date.now()+n*90000, index:0, page:"question",
+    end: Date.now()+(n===100 ? 90*60000 : n*90000), index:0, page:"question",
     items: shuffle(bank.keys()).slice(0,n).map(id=>({
       id, order:shuffle(bank[id][2].keys()), answers:[], flag:false
     }))
@@ -30,9 +30,9 @@ function home() {
   return `<article><section class="hero"><div><small>Certifieringsträning</small>
     <h1>CCSE R82</h1><p>Check Point Certified Security Expert</p></div>
     <img src="/static/shield.svg" alt=""></section>
-    <section><h2>Välj övningsprov</h2>
-    <div class="row modes">${[20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
-    <span><b>${i?"Kortprov":"Standardprov"}</b><span class="muted">${n} frågor &nbsp;·&nbsp; ${i?"7 min 30 s":"30 min"}</span></span></label>`).join("")}</div>
+    <section><h2>Välj övningsprov · ${bank.length} frågor på engelska</h2>
+    <div class="row modes">${[100,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
+    <span><b>${["Provsimulering","Standardprov","Kortprov"][i]}</b><span class="muted">${n} frågor &nbsp;·&nbsp; ${["90 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
     <p>Du kan flagga frågor och ändra svar fram till inlämning. När tiden är slut rättas provet automatiskt. Därefter får du facit och förklaringar.</p>
     <div class="row end"><span class="muted">Övningsmål <b>70 %</b> &nbsp;·&nbsp; Svaren sparas i webbläsaren</span>
     <button class="primary" onclick="start()">Starta provet &nbsp; →</button></div></section></article>
@@ -60,11 +60,11 @@ function question() {
   const item=items[i];
   const [,prompt,choices,n]=bank[item.id];
   const last=i===items.length-1;
-  return `<article><div class="bar"><div style="width:${100*(i+1)/items.length}%"></div></div>
+  return `<article lang="sv"><div class="bar"><div style="width:${100*(i+1)/items.length}%"></div></div>
   <section><div class="row"><small>Fråga ${i+1} av ${items.length}</small>
   <button class="${item.flag?"active":""}" aria-pressed="${item.flag}" onclick="exam.items[exam.index].flag=!exam.items[exam.index].flag;render(false)">⚑ &nbsp;${item.flag?"Flaggad":"Flagga för granskning"}</button></div>
-  <h2 style="margin-top:32px">${prompt}</h2><p>Välj ${n===1?"ett":"två"} svar.</p>
-  ${item.order.map((a,j)=>`<label><input id="a${a}" name="answer" type="${n===1?"radio":"checkbox"}"
+  <h2 lang="en" style="margin-top:32px">${prompt}</h2><p>Välj ${n===1?"ett":"två"} svar.</p>
+  ${item.order.map((a,j)=>`<label lang="en"><input id="a${a}" name="answer" type="${n===1?"radio":"checkbox"}"
   ${item.answers.includes(a)?"checked":n>1&&complete(item)?"disabled":""} onchange="choose(${a})">
   <b>${"ABCD"[j]}.</b> ${choices[a]}</label>`).join("")}
   <button onclick="exam.items[exam.index].answers=[];render(false)">Rensa svar</button></section></article>
@@ -105,8 +105,8 @@ function result() {
     const [topic,prompt,choices,n,why]=bank[x.id];
     const ok=correct(x);
     return `<details><summary>${i+1}. ${topic} · ${ok?'<span class="good">Rätt</span>':'<span class="bad">Fel</span>'} ${x.flag?"⚑":""}</summary>
-    <h3>${prompt}</h3><p>Ditt svar — ${x.answers.map(a=>choices[a]).join(" / ")||"Obesvarad"}</p>
-    <b>Rätt svar — ${choices.slice(0,n).join(" / ")}</b><p>${why}</p></details>`;
+    <h3 lang="en">${prompt}</h3><p>Ditt svar — ${x.answers.map(a=>choices[a]).join(" / ")||"Obesvarad"}</p>
+    <b>Rätt svar — ${choices.slice(0,n).join(" / ")}</b><p lang="en">${why}</p></details>`;
   }).join("")}</section></article>`;
 }
 function tick() {
