@@ -123,3 +123,22 @@ textarea{width:100%;font:16px monospace}
 .topicChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}
 .topicChoices label{margin:0;padding:14px}
 .advice{margin:18px 0}
+
+/* Study exhibits */
+figure{margin:12px 0 24px;overflow:auto;max-width:100%;border:1px solid #c3d6e5;background:#f8fbff}
+figcaption{padding:9px 14px;font-size:13px;font-weight:bold;color:#17416a;background:#e4effa}
+figure table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+figure th,figure td{padding:9px 14px;border:1px solid #d6e2ec}
+figure tr:nth-child(even){background:white}
+figure pre{background:#102641;color:#e3f6ff;padding:18px;margin:0;line-height:1.55;font-size:14px}
+.topology{display:flex;align-items:center;padding:24px 12px;min-width:540px}
+.topology span{flex:1;background:white;color:#193e67;border:1px solid #2670aa;padding:12px 5px;text-align:center;position:relative}
+.topology span+span{margin-left:36px}
+.topology span+span:before{content:"";position:absolute;left:-37px;width:36px;top:50%;border-top:2px solid #217db8}
+.topology .gateway{background:#17548d;color:white;border-radius:6px}
+.topology .gateway+.gateway:before{border-top-style:dashed}
+.topology+p{padding:0 12px 10px;text-align:center;font-size:14px}
+.source{font-size:14px;overflow-wrap:anywhere}
+.source a{color:#075cae}
+.readiness{margin:24px 0;padding:16px 20px;background:#eff6ff;border-left:4px solid #0964d6}
+@media(min-width:681px){.row.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modes label{margin:0}}

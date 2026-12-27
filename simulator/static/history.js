@@ -80,6 +80,7 @@ function showHistory(index=-1) {
   app.innerHTML=`<article><section>
     <div class="row"><small>CCSE R82</small><button onclick="render()">← Back to ${exam?"Results":"Home"}</button></div>
     <h1>Exam History</h1>
+    ${readiness(saved)}
     ${!saved.length ? "<p>Complete an exam to see your scores and topic breakdown here.</p>" : `
     <h2>Topic Performance</h2>
     <label class="scope">Show
@@ -100,5 +101,5 @@ function showHistory(index=-1) {
 }
 
 function mode(total) {
-  return ({100:"Full Exam",20:"Practice Test",5:"Quick Test"})[total];
+  return ({100:"Full Exam",50:"Hard Mode",20:"Practice Test",5:"Quick Test"})[total];
 }

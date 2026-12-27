@@ -24,7 +24,7 @@ python3 -m venv .venv
 
 ## Så fungerar provet
 
-Standardprovet använder alla 20 frågor. Kortprovet väljer fem slumpmässigt. Frågorna och svarsalternativen blandas vid varje start. Du har 90 sekunder per fråga i en gemensam tidspott. Ett exakt rätt svar ger en poäng. Felaktiga och ofullständiga svar ger noll poäng.
+Full Exam ger 100 frågor på 90 minuter. Hard Mode ger 50 frågor på 45 minuter, varav 30 Hard och 20 Expert. Practice Test ger 20 frågor på 30 minuter och Quick Test fem på 7,5 minuter. Ett exakt rätt svar ger en poäng. Felaktiga och ofullständiga svar ger noll poäng.
 
 Django rättar inlämnade svar och sparar provhistorik, ämnespoäng och fellista i SQLite (db.sqlite3). Endast pågående prov och övningar autosparas i webbläsaren. Använd en flik och tillåt lokal lagring. Klockan fortsätter när fliken stängs. Om tiden går ut medan appen är stängd visas resultatet när du öppnar den igen. Detaljfacit visas tills du laddar om sidan eller startar ett nytt prov. Exam History behåller sammanfattningar per prov och ämne i databasen. Välj ett försök eller alla försök. Statistiken räknar varje fråga en gång per försök och inkluderar ofullständiga svar som fel. Det svagaste ämnet under 70 procent med minst fem frågor rekommenderas för övning. Strecket i stapeln visar 70 procent.
 
@@ -32,7 +32,7 @@ Django rättar inlämnade svar och sparar provhistorik, ämnespoäng och fellist
 
 Redigera static/questions.js mellan prov. Byt lagringsnyckeln i static/app.js när du ändrar frågornas ordning eller facit. Lägg korrekta alternativ först och ange hur många de är. Gränssnittet förutsätter fyra alternativ och ett eller två rätta svar. Vid ändring av antalet frågor behöver du även uppdatera provstorlekarna i static/app.js.
 
-De 200 engelska frågorna är egna övningar inom de sju områdena i [Check Points CCSE Exam Prep Guide för 156-315.82](https://www.checkpoint.com/downloads/training/CCSE-Exam-Prep-Guide.pdf). Guiden anger 100 frågor, 90 minuters ordinarie provtid och 70 procent för godkänt. Ämnesfördelning, svårighetsgrad och rättning är våra egna. Inga officiella provfrågor ingår. Se även [R82 Scalable Platforms Administration Guide](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Default.htm) för ElasticXL.
+De 600 engelska frågorna är egna övningar inom de sju områdena i [Check Points CCSE Exam Prep Guide för 156-315.82](https://www.checkpoint.com/downloads/training/CCSE-Exam-Prep-Guide.pdf). Guiden anger 100 frågor, 90 minuters ordinarie provtid och 70 procent för godkänt. Ämnesfördelning, svårighetsgrad och rättning är våra egna. Inga officiella provfrågor ingår. Se även [R82 Scalable Platforms Administration Guide](https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_ScalablePlatforms_AdminGuide/Default.htm) för ElasticXL.
 
 Gränssnittet är på engelska. Under provet visar Help kortkommandon och instruktioner för granskning. Den nya engelska banken använder en ny lagringsnyckel, så tidigare svenska prov återupptas inte. Facit finns i klientkoden. Appen är avsedd för självstudier.
 
@@ -40,7 +40,7 @@ Kör `python check_bank.py` för att kontrollera frågebankens struktur och uppt
 
 ## Targeted Practice
 
-Välj ett eller flera ämnen, eller lämna alla omarkerade för hela banken. Kombinera med **Previously incorrect only** för att repetera fel. Välj upp till 5, 10 eller 20 frågor eller alla matchande. Övningen är utan tidtagning. Check Answer visar facit och förklaring. Omladdning återupptar övningen.
+Välj ett eller flera ämnen, eller lämna alla omarkerade för hela banken. Filtrera även efter svårighetsgrad. Kombinera med **Previously incorrect only** för att repetera fel. Välj upp till 5, 10 eller 20 frågor eller alla matchande. Övningen är utan tidtagning. Check Answer visar facit och förklaring. Omladdning återupptar övningen.
 
 Felaktiga svar från inlämnade prov och rättade övningsfrågor sparas i databasen. Ett senare korrekt svar tar bort frågan. Helt obesvarade frågor påverkar inte listan. Äldre summeringar saknar frågedetaljer, men ett kvarvarande detaljresultat läses in vid uppdateringen. Övningar påverkar inte provhistoriken. Listan identifierar frågorna via frågetexten. Avsluta pågående övning innan frågebanken ändras.
 
@@ -50,3 +50,13 @@ Felaktiga svar från inlämnade prov och rättade övningsfrågor sparas i datab
 Kör `python manage.py migrate` i simulator-mappen med aktiverad virtuell miljö före start. Öppna först appen i samma webbläsare på exakt samma adress och port som tidigare. Historik och fellista importeras automatiskt från localStorage och tas bort där efter lyckad import. Kontrollera Exam History och Targeted Practice. Ladda om andra öppna flikar för att läsa nya resultat.
 
 Alla som använder samma lokala server delar data utan inloggning. Kör bara på loopback. Stoppa Django innan du kopierar `db.sqlite3` till en säker plats för backup. Databasen ignoreras av Git. Kör `python manage.py test progress` för databastester.
+
+## Svårighetsgrad och källor
+
+Frågorna är indelade i Easy (100), Medium (250), Hard (200) och Expert (50). Nivåerna är uppskattningar. Full Exam drar 10 Easy, 40 Medium, 35 Hard och 15 Expert. De 300 scenariouppgifterna bygger på 75 simulerade underlag med flera varianter av samma typ av problem. Varje tidsbegränsat prov använder högst en fråga per underlag. CLI-utdrag är förenklade. Kapacitetsvärden och tidsfönster i exemplen är övningsdata. Facit visar en länk till en R82-guide och ett sökord eller avsnitt. Referenserna är läshänvisningar. Alla frågor har inte verifierats individuellt mot dokumentationen.
+
+## Exam Readiness Score
+
+Exam History visar ett övningsmått från 0 till 100. Det består av 70 procent medelresultat och 30 procent resultat i det svagaste testade ämnet på de senaste fem fullproven. För Study target met krävs fem fullprov i rad med minst 85 procent på varje samt minst 80 procent sammanlagt i vart och ett av de sju ämnena. Övriga lägen påverkar inte måttet. Poängen är ingen prognos för certifieringsprovet.
+
+Kör `python check_bank.py`, `python manage.py test progress` och, om Node finns, `node study.test.js` från simulator-mappen.

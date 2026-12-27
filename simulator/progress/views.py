@@ -31,7 +31,7 @@ def import_history(data):
             require(all(type(v) is int and v >= 0 for v in (right, total, incomplete)))
             require(right + incomplete <= total <= 100)
         fields = {k: sum(g[k] for g in counts.values()) for k in ("right", "total")}
-        require(fields["total"] in (5, 20, 100))
+        require(fields["total"] in (5, 20, 50, 100))
         finished = row.get("finished")
         Attempt.objects.get_or_create(end=timestamp(row["end"]), defaults={
             **fields, "counts": counts, "expired": bool(row.get("expired")),
@@ -45,7 +45,7 @@ def import_history(data):
 def grade(data):
     exam = data["action"] == "exam"
     items = data["items"]
-    require(isinstance(items, list) and len(items) in ((5, 20, 100) if exam else (1,)))
+    require(isinstance(items, list) and len(items) in ((5, 20, 50, 100) if exam else (1,)))
     if exam and Attempt.objects.filter(end=timestamp(data["end"])).exists():
         return  # Reopening an exam must not undo subsequent practice.
     counts, seen = {}, set()
@@ -53,7 +53,9 @@ def grade(data):
         index, answers = item["id"], item["answers"]
         require(type(index) is int and 0 <= index < len(BANK) and index not in seen)
         seen.add(index)
-        topic, prompt, choices, n, _ = BANK[index]
+        topic, prompt, choices, n, _, study = BANK[index]
+        if exam and len(items) == 50:
+            require(study["level"] in ("Hard", "Expert"))
         require(isinstance(answers, list) and len(answers) <= n)
         require(all(type(a) is int and 0 <= a < len(choices) for a in answers))
         require(len(set(answers)) == len(answers) and (exam or len(answers) == n))

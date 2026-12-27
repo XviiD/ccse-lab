@@ -25,8 +25,8 @@ function shuffle(items) {
 function start() {
   const n = Number(document.querySelector("input:checked").value);
   exam = {
-    end: Date.now()+(n===100 ? 90*60000 : n*90000), index:0, page:"question",
-    items: shuffle(bank.keys()).slice(0,n).map(id=>({
+    end: Date.now()+(n===100 || n===50 ? n*54000 : n*90000), index:0, page:"question",
+    items: selectQuestions(n).map(id=>({
       id, order:shuffle(bank[id][2].keys()), answers:[], flag:false
     }))
   };
@@ -39,9 +39,9 @@ function home() {
     <h1>CCSE R82</h1><p>Check Point Certified Security Expert</p></div>
     <img src="/static/shield.svg" alt=""></section>
     <section><div class="row"><h2>Select an exam</h2><button onclick="practiceSetup()">Targeted Practice</button> <button onclick="showHistory()">Exam History</button></div>
-    <div class="row modes">${[100,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
-    <span><b>${["Full Exam","Practice Test","Quick Test"][i]}</b><span class="muted">${n} questions &nbsp;·&nbsp; ${["90 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
-    <p>Questions are drawn from a bank of ${bank.length}. You can flag questions and change answers before submitting. When time runs out, your answers are submitted automatically.</p>
+    <div class="row modes">${[100,50,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
+    <span><b>${["Full Exam","Hard Mode","Practice Test","Quick Test"][i]}</b><span class="muted">${n} questions &nbsp;·&nbsp; ${["90 min","45 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
+    <p>${bank.length} questions · Hard Mode uses only Hard and Expert cases. You can flag questions and change answers before submitting. When time runs out, your answers are submitted automatically.</p>
     <div class="row end"><span class="muted">Passing score <b>70%</b> &nbsp;·&nbsp; Progress saved in SQLite</span>
     <button class="primary" onclick="start()">Begin Exam &nbsp; →</button></div></section></article>
     <aside>Independent practice exam. Not affiliated with Check Point or Pearson VUE.</aside>`;
@@ -87,7 +87,7 @@ function question() {
     <button onclick="notes.showModal()">✎ Notepad</button>
     <button id="flag" aria-pressed="${item.flag}" onclick="toggleFlag()">⚑ <u>F</u>lag for Review</button></nav>
     <section class="paper">
-    <h2 tabindex="-1">${prompt}</h2><p>Select ${n===1?"one answer":"two answers"}.</p>
+    ${exhibit(item.id)}<h2 tabindex="-1">${prompt}</h2><p>Select ${n===1?"one answer":"two answers"}.</p>
     ${item.order.map((a,j)=>`<label><input id="a${a}" name="answer" type="${n===1?"radio":"checkbox"}"
     ${item.answers.includes(a)?"checked":n>1&&complete(item)?"disabled":""} onchange="choose(${a})">
     <b>${"ABCD"[j]}.</b> <span>${choices[a]}</span></label>`).join("")}
@@ -144,6 +144,7 @@ function result() {
   <h1>${pct}%</h1><p>${score} of ${items.length} correct · ${pct>=70?"Pass · Passing score 70%":"Fail · Passing score 70%"}</p>
   <button class="primary" onclick="exam=null;render()">New Exam</button>
   <button onclick="practiceSetup()">Targeted Practice</button> <button onclick="showHistory()">Exam History</button>
+  ${items.length===100?readiness(attempts()):""}
   <h2 class="end">Topic Performance · This Exam</h2>
   ${breakdown(attempts().filter(row=>row.end===exam.end))}
   <h2 class="end">Answer Review</h2>
@@ -151,8 +152,8 @@ function result() {
     const [topic,prompt,choices,n,why]=bank[x.id];
     const ok=correct(x);
     return `<details><summary>${i+1}. ${topic} · ${ok?'<span class="good">Correct</span>':'<span class="bad">Incorrect</span>'} ${x.flag?"⚑":""}</summary>
-    <h3 lang="en">${prompt}</h3><p>Your answer — ${x.answers.map(a=>choices[a]).join(" / ")||"Unanswered"}</p>
-    <b>Correct answer — ${choices.slice(0,n).join(" / ")}</b><p lang="en">${why}</p></details>`;
+    ${exhibit(x.id)}<h3 lang="en">${prompt}</h3><p>Your answer — ${x.answers.map(a=>choices[a]).join(" / ")||"Unanswered"}</p>
+    <b>Correct answer — ${choices.slice(0,n).join(" / ")}</b><p lang="en">${why}</p>${reference(x.id)}</details>`;
   }).join("")}</section></article>`;
 }
 function tick() {

@@ -35,3 +35,23 @@ class ProgressTests(TestCase):
             self.send(action="import", history=[row], missed=["Test question"])
         self.assertEqual(Attempt.objects.get().right, 2)
         self.assertEqual(Missed.objects.count(), 1)
+
+    def test_hard_mode(self):
+        items = []
+        groups = set()
+        for index, row in enumerate(BANK):
+            study = row[5]
+            if study["level"] not in ("Hard", "Expert") or study["group"] in groups:
+                continue
+            groups.add(study["group"])
+            items.append({"id": index, "answers": list(range(row[3]))})
+            if len(items) == 50:
+                break
+        self.assertEqual(len(items), 50)
+        response = self.send(action="exam", items=items, end=50, finished=40)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Attempt.objects.get().right, 50)
+        items[-1] = {"id": 0, "answers": []}
+        response = self.send(action="exam", items=items, end=51, finished=41)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Attempt.objects.count(), 1)
