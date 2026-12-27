@@ -101,3 +101,22 @@ textarea{width:100%;font:16px monospace}
 .paper,.review{padding:20px 4%}
 .columns,.testing button.columns{font-size:13px;padding:8px 4px;grid-template-columns:35% 36% 29%}
 }
+
+/* Exam history and topic performance */
+.scope{width:fit-content;padding:0;border:0}
+.scope select{max-width:100%;padding:9px;color:inherit;font:inherit;border:1px solid #aac2d9;border-radius:6px}
+.advice{background:#edf5ff;border-left:4px solid #0964d6;padding:14px;color:#14365e}
+.topic{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 16px;padding:12px 0;border-bottom:1px solid #dbe3ee}
+.topic span,.topic b:last-child{text-align:right}
+.track{height:9px;border-radius:6px;background:#e4edf7;position:relative;overflow:hidden}
+.track div{height:100%;background:#116acb}
+.track:after{content:"";position:absolute;left:70%;top:0;height:100%;border-left:2px solid #132d4f}
+.attempt{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin-bottom:8px;gap:10px}
+.attempt span:last-child{text-align:right}
+@media(max-width:680px){
+.topic{grid-template-columns:1fr 60px}
+.topic span{grid-row:2;text-align:left;grid-column:1/-1}
+.topic b:last-child{grid-column:2;grid-row:1}
+.track{grid-column:1/-1}
+.scope{flex-wrap:wrap}
+}

@@ -24,7 +24,7 @@ python3 -m venv .venv
 
 Standardprovet använder alla 20 frågor. Kortprovet väljer fem slumpmässigt. Frågorna och svarsalternativen blandas vid varje start. Du har 90 sekunder per fråga i en gemensam tidspott. Ett exakt rätt svar ger en poäng. Felaktiga och ofullständiga svar ger noll poäng.
 
-Django levererar sidan. JavaScript sköter rättning och sparar senaste försöket i localStorage för samma webbläsare och adress. Använd en flik och tillåt lokal lagring. Klockan fortsätter när fliken stängs. Om tiden går ut medan appen är stängd visas resultatet när du öppnar den igen. Nytt prov raderar föregående resultat.
+Django levererar sidan. JavaScript sköter rättning och sparar senaste försöket i localStorage för samma webbläsare och adress. Använd en flik och tillåt lokal lagring. Klockan fortsätter när fliken stängs. Om tiden går ut medan appen är stängd visas resultatet när du öppnar den igen. Vid ett nytt prov försvinner föregående detaljfacit. Exam History behåller sammanfattningar per prov och ämne tills du rensar webbplatsdata. Välj ett försök eller alla försök. Statistiken räknar varje fråga en gång per försök och inkluderar ofullständiga svar som fel. Det svagaste ämnet under 70 procent med minst fem frågor rekommenderas för övning. Strecket i stapeln visar 70 procent.
 
 ## Frågebank
 

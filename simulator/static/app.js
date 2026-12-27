@@ -38,7 +38,7 @@ function home() {
   return `<article><section class="hero"><div><small>Practice Exam · 156-315.82</small>
     <h1>CCSE R82</h1><p>Check Point Certified Security Expert</p></div>
     <img src="/static/shield.svg" alt=""></section>
-    <section><h2>Select an exam</h2>
+    <section><div class="row"><h2>Select an exam</h2><button onclick="showHistory()">Exam History</button></div>
     <div class="row modes">${[100,20,5].map((n,i)=>`<label><input type="radio" name="mode" value="${n}" ${i?"":"checked"}>
     <span><b>${["Full Exam","Practice Test","Quick Test"][i]}</b><span class="muted">${n} questions &nbsp;·&nbsp; ${["90 min","30 min","7 min 30 s"][i]}</span></span></label>`).join("")}</div>
     <p>Questions are drawn from a bank of ${bank.length}. You can flag questions and change answers before submitting. When time runs out, your answers are submitted automatically.</p>
@@ -130,6 +130,7 @@ function confirmEnd() {
 }
 dialog.onclose=()=>{
   if(dialog.returnValue==="finish" && exam?.page==="review"){
+    exam.finished=exam.expired ? exam.end : Date.now();
     exam.page="result";
     render();
   }
@@ -142,6 +143,9 @@ function result() {
   return `<article><section><small>${exam.expired?"Time expired":"Exam submitted"}</small>
   <h1>${pct}%</h1><p>${score} of ${items.length} correct · ${pct>=70?"Pass · Passing score 70%":"Fail · Passing score 70%"}</p>
   <button class="primary" onclick="exam=null;render()">New Exam</button>
+  <button onclick="showHistory()">Exam History</button>
+  <h2 class="end">Topic Performance · This Exam</h2>
+  ${breakdown(attempts().filter(row=>row.end===exam.end))}
   <h2 class="end">Answer Review</h2>
   ${items.map((x,i)=>{
     const [topic,prompt,choices,n,why]=bank[x.id];
@@ -156,6 +160,7 @@ function tick() {
   const t=Math.ceil((exam.end-Date.now())/1000);
   if(t<=0){
     exam.expired=true;
+    exam.finished=exam.expired ? exam.end : Date.now();
     exam.page="result";
     document.querySelectorAll("dialog[open]").forEach(d=>d.close());
     render();
@@ -167,7 +172,10 @@ function tick() {
 function render(scroll=true) {
   const active=exam && exam.page!=="result";
   document.body.classList.toggle("testing",Boolean(active));
-  if(exam?.page==="result") delete exam.notes;
+  if(exam?.page==="result") {
+    delete exam.notes;
+    recordAttempt(exam);
+  }
   pad.value=exam?.notes || "";
   document.querySelector("#counter").textContent=!active?"":exam.page==="review"?"Review Screen":`Question ${exam.index+1} of ${exam.items.length}`;
   localStorage.setItem(key,JSON.stringify(exam));
