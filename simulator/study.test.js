@@ -44,3 +44,25 @@ check(readiness([record]).includes("Provisional"),"Provisional");
 const result=readiness(Array(5).fill(record));
 check(result.includes("84/100") && result.includes("Study target met"),"Readiness");
 console.log("Study checks passed");
+
+const endpoint={location:{pathname:"/cces/"}};
+vm.runInNewContext(code.replace(read("questions"),()=>read("cces"))+
+  "\nObject.assign(this,{bank,topics,selectQuestions,reference,readiness})",endpoint);
+const prompts=new Set(bank.map(row=>row[1]));
+check(endpoint.bank.length>=60 && endpoint.topics.length===7,"CCES coverage");
+for(const [id,[topic,prompt,choices,n,why,info]] of endpoint.bank.entries()){
+  check(!prompts.has(prompt) && !topics.includes(topic),"Repeated or CCSE question "+id);
+  prompts.add(prompt);
+  check(choices.length===4 && new Set(choices).size===4 && [1,2].includes(n),"CCES options "+id);
+  check(why && info.section && info.page>0 && endpoint.reference(id).includes("/R81.20/"),"CCES reference "+id);
+}
+for(let trial=0;trial<100;trial++){
+  for(const size of [5,20,40]){
+    const ids=endpoint.selectQuestions(size);
+    check(ids.length===size && new Set(ids).size===size,"CCES exam length");
+    if(size>=20) check(new Set(ids.map(id=>endpoint.bank[id][0])).size===7,"CCES topic mix");
+  }
+}
+const perfect={total:40,right:40,counts:{[endpoint.topics[0]]:{right:40,total:40,incomplete:0}}};
+check(endpoint.readiness([perfect]).includes("100/100"),"CCES percentage");
+console.log("CCES checks passed");

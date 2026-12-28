@@ -1,6 +1,6 @@
 // Use prompt text rather than array indexes so reordering the bank is safe.
-const missedKey = "ccse-r82-missed-v1";
-const practiceKey = "ccse-r82-practice-v1";
+const missedKey = storagePrefix+"-missed-v1";
+const practiceKey = storagePrefix+"-practice-v1";
 let drill = JSON.parse(localStorage.getItem(practiceKey));
 
 function missedQuestions() {

@@ -1,5 +1,8 @@
 // Store counts at submission so future edits to the question bank cannot rescore history.
-const historyKey = "ccse-r82-history-v1";
+const cces = typeof location !== "undefined" && location.pathname === "/cces/";
+const storagePrefix = cces ? "cces-r8120" : "ccse-r82";
+const fullSize = cces ? 40 : 100;
+const historyKey = storagePrefix+"-history-v1";
 const comparison = "Maestro vs ElasticXL";
 const topics = [...new Set(bank.map(row => row[0]))];
 
@@ -17,12 +20,13 @@ async function syncProgress(payload) {
     },
     body:JSON.stringify(payload)
   } : {};
-  const response=await fetch("/api/progress/",options);
+  const response=await fetch(cces ? "/cces/api/progress/" : "/api/progress/",options);
   if (!response.ok) throw new Error("Progress request failed: "+response.status);
   progressData=await response.json();
 }
 
 async function loadProgress() {
+  if (cces) return syncProgress();
   const history=localStorage.getItem(historyKey);
   const missed=localStorage.getItem(missedKey);
   if (history || missed) {
@@ -80,7 +84,7 @@ function showHistory(index=-1) {
   const right=subset.reduce((sum,row)=>sum+row.right,0);
   const total=subset.reduce((sum,row)=>sum+row.total,0);
   app.innerHTML=`<article><section>
-    <div class="row"><small>CCSE R82</small><button onclick="render()">← Back to ${exam?"Results":"Home"}</button></div>
+    <div class="row"><small>${cces?"CCES R81.20 · Practice":"CCSE R82"}</small><button onclick="render()">← Back to ${exam?"Results":"Home"}</button></div>
     <h1>Exam History</h1>
     ${readiness(saved)}
     ${!saved.length ? "<p>Complete an exam to see your scores and topic breakdown here.</p>" : `
@@ -104,5 +108,5 @@ function showHistory(index=-1) {
 
 function mode({total,counts}) {
   if(counts[comparison]) return comparison;
-  return ({100:"Full Exam",50:"Hard Mode",20:"Practice Test",5:"Quick Test"})[total];
+  return ({[fullSize]:"Full Exam",50:"Hard Mode",20:"Practice Test",5:"Quick Test"})[total];
 }

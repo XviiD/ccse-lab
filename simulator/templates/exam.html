@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CCSE Lab · R82</title>
+<title>{% if cces %}CCES Lab · R81.20{% else %}CCSE Lab · R82{% endif %}</title>
 <link rel="stylesheet" href="/static/style.css">
-<header><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#48dcfb" d="M1 10L17 1l16 9-16 9z"/><path fill="none" stroke="white" stroke-width="4" d="M2 17l15 8 15-8M2 24l15 8 15-8"/></svg><strong>CCSE Lab</strong><span class="divider">Check Point R82 Practice Exam</span><div id="status"><button id="clock" title="Show or hide time remaining"></button><div id="counter"></div></div><button id="full" aria-label="Toggle full screen" title="Full screen">⛶</button></header>
+<header><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#48dcfb" d="M1 10L17 1l16 9-16 9z"/><path fill="none" stroke="white" stroke-width="4" d="M2 17l15 8 15-8M2 24l15 8 15-8"/></svg><strong>{% if cces %}CCES{% else %}CCSE{% endif %} Lab</strong><span class="divider">Check Point {% if cces %}R81.20{% else %}R82{% endif %} Practice Exam</span><div id="status"><button id="clock" title="Show or hide time remaining"></button><div id="counter"></div></div><button id="full" aria-label="Toggle full screen" title="Full screen">⛶</button></header>
 <div hidden>{% csrf_token %}</div>
 <main id="app"></main>
 <dialog><h2>End Exam?</h2><p id="warning"></p><form method="dialog"><button>No, Go Back</button> <button class="primary" value="finish">Yes, End Exam</button></form></dialog>
@@ -14,7 +14,7 @@
 <p>Select the timer to hide or show it. Time continues while you review questions or use the notepad. The exam ends automatically when time runs out.</p>
 <form method="dialog"><button>Close</button></form></dialog>
 <dialog id="notes"><h2>Notepad</h2><textarea aria-label="Exam notes" maxlength="8000" rows="10"></textarea><p>Notes are saved for this attempt and cleared on submission.</p><form method="dialog"><button>Close</button></form></dialog>
-<script src="/static/questions.js"></script>
+<script src="/static/{% if cces %}cces{% else %}questions{% endif %}.js"></script>
 <script src="/static/history.js"></script>
 <script src="/static/practice.js"></script>
 <script src="/static/study.js"></script>
