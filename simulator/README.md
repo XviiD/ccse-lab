@@ -1,4 +1,4 @@
-# CCSE R82 – lokalt övningsprov
+# CCSE R82 och CCES R81.20 – lokala övningsprov
 
 Packa upp zip-filen och öppna en terminal i mappen med manage.py. Använd Python 3.10–3.14 och internet vid första installationen. Testat med Python 3.12 och Chromium.
 
@@ -22,7 +22,17 @@ python3 -m venv .venv
 
 Öppna [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Stoppa med Ctrl+C. Nästa gång räcker sista kommandot. Kör endast lokalt på loopback med Djangos utvecklingsserver.
 
-## Så fungerar provet
+## CCES R81.20 · Harmony Endpoint Specialist (156-536)
+
+Uppgraderar du en befintlig installation? Stoppa utvecklingsservern, behåll `db.sqlite3`, kör `python manage.py migrate` i din aktiverade miljö och starta servern igen. Migreringen lägger till två CCES-tabeller. CCSE fortsätter på startsidan med sina befintliga tabeller och webbläsarnycklar.
+
+Öppna [CCES](http://127.0.0.1:8000/cces/) eller välj **Switch to CCES R81.20** på startsidan. Banken har 66 egenformulerade engelska frågor i sju ämnen. Full Exam (40 frågor på 60 minuter) och Practice Test (20 på 30 minuter) blandar alla ämnen. Quick Test drar fem frågor på 7 minuter och 30 sekunder. Antal, tider, nivåer och målet 70 procent är egna övningsinställningar.
+
+Välj **Targeted Practice** för ämnesträning och **Previously incorrect only** för att repetera felsvar. **Exam History** visar bara den aktuella certifieringens resultat. Den som vill återgå till ett pågående prov kan öppna respektive adress i samma webbläsare.
+
+[Check Points kurskatalog](https://www.checkpoint.com/resources/items/catalog-check-point-services-training) anger kurs och provnummer. Frågorna utgår från lokal hantering med SmartEndpoint. Facit länkar till sida och avsnitt i [Endpoint Security Administration Guide R81.20](https://sc1.checkpoint.com/documents/R81.20/SmartEndpoint_OLH/EN/CP_R81.20_Check_Point_Endpoint_Security_Server_AdminGuide.pdf) eller [Installation and Upgrade Guide R81.20](https://sc1.checkpoint.com/documents/R81.20/WebAdminGuides/EN/CP_R81.20_Installation_and_Upgrade_Guide/CP_R81.20_Installation_and_Upgrade_Guide.pdf). Sidnummer avser de utgåvor som användes när frågorna skrevs.
+
+## Så fungerar CCSE-provet
 
 Full Exam ger 100 frågor på 90 minuter. Hard Mode ger 50 frågor på 45 minuter, varav 30 Hard och 20 Expert. Practice Test ger 20 frågor på 30 minuter och Quick Test fem på 7,5 minuter. Ett exakt rätt svar ger en poäng. Felaktiga och ofullständiga svar ger noll poäng.
 

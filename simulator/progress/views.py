@@ -5,10 +5,16 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from .models import Attempt, Missed
+from .models import Attempt, Missed, CcesAttempt, CcesMissed
 
-lines = (settings.BASE / "static/questions.js").read_text(encoding="utf-8").splitlines()
-BANK = [json.loads(line.strip().removesuffix(",")) for line in lines[2:-1]]
+
+def read_bank(filename):
+    lines = (settings.BASE / "static" / filename).read_text(encoding="utf-8").splitlines()
+    return [json.loads(line.strip().removesuffix(",")) for line in lines[2:-1]]
+
+
+BANK = read_bank("questions.js")
+CCES_BANK = read_bank("cces.js")
 
 
 def require(condition):
@@ -42,18 +48,20 @@ def import_history(data):
         Missed.objects.get_or_create(prompt=prompt)
 
 
-def grade(data):
+def grade(data, attempts, missed, cces):
+    bank = CCES_BANK if cces else BANK
+    sizes = (5, 20, 40) if cces else (5, 20, 50, 100)
     exam = data["action"] == "exam"
     items = data["items"]
-    require(isinstance(items, list) and len(items) in ((5, 20, 50, 100) if exam else (1,)))
-    if exam and Attempt.objects.filter(end=timestamp(data["end"])).exists():
+    require(isinstance(items, list) and len(items) in (sizes if exam else (1,)))
+    if exam and attempts.filter(end=timestamp(data["end"])).exists():
         return  # Reopening an exam must not undo subsequent practice.
     counts, seen = {}, set()
     for item in items:
         index, answers = item["id"], item["answers"]
-        require(type(index) is int and 0 <= index < len(BANK) and index not in seen)
+        require(type(index) is int and 0 <= index < len(bank) and index not in seen)
         seen.add(index)
-        topic, prompt, choices, n, _, study = BANK[index]
+        topic, prompt, choices, n, _, study = bank[index]
         if exam and len(items) == 50:
             require(study["level"] in ("Hard", "Expert"))
         require(isinstance(answers, list) and len(answers) <= n)
@@ -65,13 +73,13 @@ def grade(data):
         group["total"] += 1
         group["incomplete"] += len(answers) < n
         if correct:
-            Missed.objects.filter(prompt=prompt).delete()
+            missed.filter(prompt=prompt).delete()
         elif answers:
-            Missed.objects.get_or_create(prompt=prompt)
+            missed.get_or_create(prompt=prompt)
     if exam:
         if "Maestro vs ElasticXL" in counts:
             require(len(counts) == 1 and len(items) == 50)
-        Attempt.objects.create(
+        attempts.create(
             end=data["end"], finished=timestamp(data["finished"]), expired=bool(data.get("expired")),
             right=sum(g["right"] for g in counts.values()), total=len(items), counts=counts,
         )
@@ -79,19 +87,21 @@ def grade(data):
 
 @never_cache
 @require_http_methods(["GET", "POST"])
-def progress(request):
+def progress(request, cces=False):
+    attempts = (CcesAttempt if cces else Attempt).objects
+    missed = (CcesMissed if cces else Missed).objects
     if request.method == "POST":
         try:
             data = json.loads(request.body)
             with transaction.atomic():
-                if data["action"] == "import":
+                if not cces and data["action"] == "import":
                     import_history(data)
                 else:
                     require(data["action"] in ("exam", "practice"))
-                    grade(data)
+                    grade(data, attempts, missed, cces)
         except (ValueError, KeyError, TypeError, AttributeError):
             return JsonResponse({"error": "Invalid progress data"}, status=400)
     return JsonResponse({
-        "history": list(Attempt.objects.order_by("-finished", "-end").values()),
-        "missed": list(Missed.objects.values_list("prompt", flat=True)),
+        "history": list(attempts.order_by("-finished", "-end").values()),
+        "missed": list(missed.values_list("prompt", flat=True)),
     })
