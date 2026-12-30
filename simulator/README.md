@@ -26,7 +26,7 @@ python3 -m venv .venv
 
 Uppgraderar du en befintlig installation? Stoppa utvecklingsservern, behåll `db.sqlite3`, kör `python manage.py migrate` i din aktiverade miljö och starta servern igen. Migreringen lägger till två CCES-tabeller. CCSE fortsätter på startsidan med sina befintliga tabeller och webbläsarnycklar.
 
-Öppna [CCES](http://127.0.0.1:8000/cces/) eller välj **Switch to CCES R81.20** på startsidan. Banken har 66 egenformulerade engelska frågor i sju ämnen. Full Exam (40 frågor på 60 minuter) och Practice Test (20 på 30 minuter) blandar alla ämnen. Quick Test drar fem frågor på 7 minuter och 30 sekunder. Antal, tider, nivåer och målet 70 procent är egna övningsinställningar.
+Öppna [CCES](http://127.0.0.1:8000/cces/) eller välj **Switch to CCES R81.20** på startsidan. Banken har 200 egenformulerade engelska frågor i sju ämnen. Välj **Hard** eller **Expert** i **Targeted Practice** för svårare fall inom exempelvis felsökning, policyverifiering och Forensics. Vissa frågor har simulerade tabeller med händelser och inställningar. Full Exam (40 frågor på 60 minuter) och Practice Test (20 på 30 minuter) blandar alla ämnen. Quick Test drar fem frågor på 7 minuter och 30 sekunder. Antal, tider, nivåer och målet 70 procent är egna övningsinställningar.
 
 Välj **Targeted Practice** för ämnesträning och **Previously incorrect only** för att repetera felsvar. **Exam History** visar bara den aktuella certifieringens resultat. Den som vill återgå till ett pågående prov kan öppna respektive adress i samma webbläsare.
 
