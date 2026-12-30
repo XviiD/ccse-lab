@@ -1,0 +1,53 @@
+name: checkpoint-study
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORTAL_HOST: ${PORTAL_HOST:?Run python3 setup_server.py}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run python3 setup_server.py}
+      HOME: /tmp
+    volumes:
+      - history:/data
+    networks: [backend]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import http.client, os
+          conn = http.client.HTTPConnection('127.0.0.1', 8000, timeout=3)
+          conn.request('GET', '/cces/', headers={'Host': os.environ['PORTAL_HOST'], 'X-Forwarded-Proto': 'https'})
+          assert conn.getresponse().status == 200
+      interval: 20s
+      start_period: 30s
+      timeout: 5s
+      retries: 3
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      PORTAL_HOST: ${PORTAL_HOST:?Run python3 setup_server.py}
+      PORTAL_HASH: ${PORTAL_HASH:?Run python3 setup_server.py}
+      NO_PROXY: app,localhost,127.0.0.1
+      no_proxy: app,localhost,127.0.0.1
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    networks: [default, backend]
+networks:
+  default: {}
+  backend:
+    internal: true
+volumes:
+  history:
+  certificates:
+  caddy_config:

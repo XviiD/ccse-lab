@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!manage.py
+!production.py
+!wsgi.py
+!history_db.py
+!progress/
+!progress/**/*.py
+!templates/
+!templates/*.html
+!static/
+!static/*.js
+!static/*.css
+!static/*.svg
+**/__pycache__/
+**/*.sqlite3*
+**/.env*

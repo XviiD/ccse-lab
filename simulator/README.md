@@ -1,5 +1,7 @@
 # CCSE R82 och CCES R81.20 – lokala övningsprov
 
+**Linuxserver med Docker Compose** · Följ [flyttguiden](SERVER.md) för HTTPS, lösenord och import av befintlig historik innan första start. Kommandona nedan gäller lokal körning.
+
 Packa upp zip-filen och öppna en terminal i mappen med manage.py. Använd Python 3.10–3.14 och internet vid första installationen. Testat med Python 3.12 och Chromium.
 
 ## Windows (PowerShell)
