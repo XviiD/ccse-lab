@@ -47,12 +47,19 @@ console.log("Study checks passed");
 
 const endpoint={location:{pathname:"/cces/"}};
 vm.runInNewContext(code.replace(read("questions"),()=>read("cces"))+
-  "\nObject.assign(this,{bank,topics,selectQuestions,reference,readiness})",endpoint);
+  "\nObject.assign(this,{bank,topics,selectQuestions,reference,exhibit,readiness})",endpoint);
 const prompts=new Set(bank.map(row=>row[1]));
-check(endpoint.bank.length>=60 && endpoint.topics.length===7,"CCES coverage");
+check(endpoint.bank.length===200 && endpoint.topics.length===7,"CCES coverage");
 for(const [id,[topic,prompt,choices,n,why,info]] of endpoint.bank.entries()){
   check(!prompts.has(prompt) && !topics.includes(topic),"Repeated or CCSE question "+id);
   prompts.add(prompt);
+  check(["Easy","Medium","Hard","Expert"].includes(info.level),"CCES difficulty "+id);
+  if(info.exhibit){
+    const [kind,header,...rows]=info.exhibit;
+    check(kind==="table" && rows.length && rows.every(row=>row.length===header.length),
+      "CCES table shape "+id);
+    check(endpoint.exhibit(id).includes("<table>"),"CCES exhibit "+id);
+  }
   check(choices.length===4 && new Set(choices).size===4 && [1,2].includes(n),"CCES options "+id);
   check(why && info.section && info.page>0 && endpoint.reference(id).includes("/R81.20/"),"CCES reference "+id);
 }
